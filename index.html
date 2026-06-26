@@ -3,661 +3,309 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pandai Mengaji - Tak Pernah Terlambat Untuk Pandai Mengaji</title>
+    <title>Pandai Mengaji - Tepat Sebutan Huruf</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         body {
-            font-family: 'Outfit', sans-serif;
-            background-color: #f8fafc;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
         }
         .arabic-text {
             font-family: 'Amiri', serif;
         }
-        /* Custom Colors Theme Override via CSS Variables Helper */
-        :root {
-            --emerald-dark: #064e3b;
-            --emerald-primary: #0f766e;
-            --gold-light: #fef08a;
-            --gold-accent: #b45309;
-        }
-        .text-size-elderly {
-            font-size: 1.25rem;
-        }
-        .text-size-elderly .arabic-text {
-            font-size: 3.5rem !important;
-        }
+        /* Custom Colors based on requirements */
+        .bg-soft-blue { background-color: #E0F2FE; }
+        .text-gold { color: #D4AF37; }
+        .bg-gold { background-color: #D4AF37; }
+        .border-gold { border-color: #D4AF37; }
     </style>
 </head>
-<body class="text-slate-800 transition-all duration-300">
+<body class="text-slate-800 transition-colors duration-300">
 
-    <div class="bg-emerald-900 text-white px-4 py-2 flex justify-between items-center text-xs sm:text-sm shadow-md">
-        <div class="flex items-center space-x-2">
-            <span class="font-semibold text-yellow-300">✨ Premium:</span>
-            <span class="hidden sm:inline">Cuba percuma 7 hari semakan AI!</span>
-            <span class="sm:hidden">Aktifkan AI</span>
-        </div>
-        <div class="flex items-center space-x-4">
-            <button onclick="toggleElderlyMode()" id="elderlyBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded-full text-xs flex items-center gap-1 transition-all">
-                <i class="fa-solid fa-eye text-sm"></i> <span>Mod Warga Emas</span>
-            </button>
-            <div class="flex items-center space-x-1">
-                <span class="text-xs">BI</span>
-                <div class="w-8 h-4 bg-emerald-700 rounded-full p-0.5 cursor-pointer flex items-center justify-end" id="langToggle">
-                    <div class="w-3 h-3 bg-white rounded-full"></div>
-                </div>
-                <span class="text-xs font-bold text-yellow-400">BM</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl pb-24 relative flex flex-col" id="appContainer">
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl flex flex-col justify-between relative overflow-x-hidden">
         
-        <header class="bg-gradient-to-r from-emerald-800 to-teal-700 text-white p-5 rounded-b-3xl shadow-lg">
+        <header class="bg-gradient-to-r from-blue-700 to-blue-900 text-white p-5 sticky top-0 z-50 shadow-md">
             <div class="flex justify-between items-center">
-                <div>
-                    <h1 class="text-2xl font-bold tracking-tight text-amber-100 flex items-center gap-2">
-                        <i class="fa-solid fa-mosque"></i> Pandai Mengaji
-                    </h1>
-                    <p class="text-xs text-emerald-100 italic mt-0.5">"Tak Pernah Terlambat Untuk Pandai Mengaji"</p>
+                <div class="flex items-center space-x-3">
+                    <button id="backBtn" class="hidden text-xl p-2 hover:bg-blue-800 rounded-full" onclick="navigate('home')">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h1 id="appTitle" class="text-xl font-bold tracking-wide">Pandai Mengaji</h1>
+                        <p id="appSubtitle" class="text-xs text-blue-200">Tepat Sebutan Huruf (AI Powered)</p>
+                    </div>
                 </div>
-                <div class="flex items-center space-x-2 bg-emerald-900/40 px-3 py-1.5 rounded-full">
-                    <i class="fa-solid fa-fire text-orange-400 animate-pulse"></i>
-                    <span id="streakCount" class="font-bold text-sm">3 Hari</span>
+                <div class="flex items-center space-x-2">
+                    <span id="streakBadge" class="bg-amber-500/20 text-amber-300 text-xs px-2.5 py-1 rounded-full font-semibold border border-amber-500/30">
+                        <i class="fas fa-fire mr-1"></i> <span id="streakCount">3</span> Hari
+                    </span>
                 </div>
             </div>
         </header>
 
-        <main class="flex-grow p-4" id="screenContent">
-            </main>
-
-        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-100 grid grid-cols-5 py-2 text-center shadow-[0_-4px_10px_rgba(0,0,0,0.05)] z-50">
-            <button onclick="switchScreen('dashboard')" class="nav-btn text-emerald-700" id="nav-dashboard">
-                <i class="fa-solid fa-house text-lg block mb-0.5"></i>
-                <span class="text-[10px] font-medium block">Utama</span>
-            </button>
-            <button onclick="switchScreen('belajar')" class="nav-btn text-slate-400" id="nav-belajar">
-                <i class="fa-solid fa-book-open text-lg block mb-0.5"></i>
-                <span class="text-[10px] font-medium block">Mengaji</span>
-            </button>
-            <button onclick="switchScreen('ai-semakan')" class="nav-btn text-slate-400 relative" id="nav-ai-semakan">
-                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-white p-2 rounded-full shadow-md w-10 h-10 flex items-center justify-center border-4 border-white">
-                    <i class="fa-solid fa-microphone text-sm"></i>
+        <main class="flex-1 p-5 pb-24">
+            
+            <div id="page-home" class="space-y-6">
+                <div class="bg-gradient-to-br from-amber-50 to-orange-100 p-5 rounded-2xl border border-amber-200 shadow-sm">
+                    <h2 class="text-lg font-bold text-slate-800">Assalamu'alaikum, Selamat Belajar!</h2>
+                    <p class="text-sm text-slate-600 mt-1">Jom perbaiki sebutan makhraj huruf Hijaiyah anda secara santai hari ini.</p>
+                    <div class="mt-4 bg-white/80 p-3 rounded-xl flex justify-between items-center text-xs">
+                        <div>
+                            <span class="text-slate-500 block">Tahap Semasa</span>
+                            <span class="font-bold text-blue-700 text-sm" id="userRank">Asas (Pemula)</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-slate-500 block">Kemajuan</span>
+                            <span class="font-bold text-emerald-600 text-sm" id="progressPct">14% Dikuasai</span>
+                        </div>
+                    </div>
                 </div>
-                <span class="text-[10px] font-medium block mt-6 text-amber-600 font-bold">Semak AI</span>
-            </button>
-            <button onclick="switchScreen('guru-ai')" class="nav-btn text-slate-400" id="nav-guru-ai">
-                <i class="fa-solid fa-user-astronaut text-lg block mb-0.5"></i>
-                <span class="text-[10px] font-medium block">Guru AI</span>
-            </button>
-            <button onclick="switchScreen('kemajuan')" class="nav-btn text-slate-400" id="nav-kemajuan">
-                <i class="fa-solid fa-chart-line text-lg block mb-0.5"></i>
-                <span class="text-[10px] font-medium block">Prestasi</span>
-            </button>
-        </nav>
-    </div>
 
-    <script>
-        // 1. FIREBASE CONFIGURATION
-        const firebaseConfig = {
-            apiKey: "AIzaSyBu6qjsCZlhOEzA_43jDWcz_6GUYm_y34o",
-            authDomain: "pandai-mengaji.firebaseapp.com",
-            databaseURL: "https://pandai-mengaji-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "pandai-mengaji",
-            storageBucket: "pandai-mengaji.firebasestorage.app",
-            messagingSenderId: "1050897155003",
-            appId: "1:1050897155003:web:a90dd181348d8b92c4ba9e"
-        };
+                <h3 class="font-bold text-slate-700 text-base px-1"><i class="fas fa-th-large mr-2 text-blue-600"></i>Pilihan Menu Utama</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <button onclick="navigate('modul1')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-blue-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-book-open"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">1. Belajar Huruf</span>
+                    </button>
+                    <button onclick="navigate('modul2')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-indigo-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-volume-up"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">2. Dengar Sebutan</span>
+                    </button>
+                    <button onclick="navigate('modul3')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-emerald-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-microphone"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">3. Latih Sebutan AI</span>
+                    </button>
+                    <button onclick="navigate('modul4')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-amber-500 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-graduation-cap"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">4. Ujian Sebutan</span>
+                    </button>
+                    <button onclick="navigate('modul5')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-purple-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-head-side-cough"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">5. Makhraj Huruf</span>
+                    </button>
+                    <button onclick="navigate('modul6')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-rose-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-dna"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">6. Sifat Huruf</span>
+                    </button>
+                    <button onclick="navigate('modul7')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-teal-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-chart-line"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">7. Kemajuan Saya</span>
+                    </button>
+                    <button onclick="navigate('modul8')" class="bg-blue-50/70 hover:bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 flex flex-col items-center text-center justify-center p-6 space-y-3 shadow-sm active:scale-95 transition-all">
+                        <div class="w-12 h-12 bg-slate-600 text-white rounded-full flex items-center justify-center text-xl shadow-md"><i class="fas fa-cog"></i></div>
+                        <span class="font-bold text-sm text-blue-900 leading-tight">8. Tetapan App</span>
+                    </button>
+                </div>
+            </div>
 
-        // Initialize Firebase safely
-        let db = null;
-        try {
-            firebase.initializeApp(firebaseConfig);
-            db = firebase.database();
-            console.log("Firebase Berjaya Disambungkan!");
-        } catch (error) {
-            console.error("Gagal sambung Firebase. Menggunakan mod storan lokal.", error);
-        }
-
-        // State Pengguna
-        let userState = {
-            tahap: null, // Tahap 1-4 selepas penilaian
-            streak: 3,
-            currentMukaSurat: 1,
-            elderlyMode: false,
-            isRecording: false,
-            masaMengaji: 12 // minit
-        };
-
-        // Pangkalan Data Ringkas Pembelajaran (Mock Data)
-        const hurufHijaiyah = [
-            { nama: 'Alif', rumi: 'A / Alif', arab: 'أ', makhraj: 'Al-Jauf (Rongga Mulut)', audioText: 'Alif' },
-            { nama: 'Ba', rumi: 'Ba', arab: 'ب', makhraj: 'Asy-Syafataian (Dua Bibir Rapat)', audioText: 'Ba' },
-            { nama: 'Ta', rumi: 'Ta', arab: 'ت', makhraj: 'Ujung lidah bertemu pangkal gigi seri atas', audioText: 'Ta' },
-            { nama: 'Tsa', rumi: 'Tsa', arab: 'ث', makhraj: 'Ujung lidah keluar sedikit di antara gigi', audioText: 'Tsa' }
-        ];
-
-        // On Load
-        window.onload = function() {
-            // Laluan terus ke onboarding jika belum ada tahap ditentukan
-            switchScreen('onboarding');
-        };
-
-        function toggleElderlyMode() {
-            userState.elderlyMode = !userState.elderlyMode;
-            const container = document.getElementById('appContainer');
-            const btn = document.getElementById('elderlyBtn');
-            if(userState.elderlyMode) {
-                container.classList.add('text-size-elderly');
-                btn.classList.replace('bg-amber-600', 'bg-red-600');
-                btn.innerHTML = `<i class="fa-solid fa-eye-slash text-sm"></i> <span>Mod Normal</span>`;
-            } else {
-                container.classList.remove('text-size-elderly');
-                btn.classList.replace('bg-red-600', 'bg-amber-600');
-                btn.innerHTML = `<i class="fa-solid fa-eye text-sm"></i> <span>Mod Warga Emas</span>`;
-            }
-        }
-
-        // Pengurus Pertukaran Skrin (Screen Switcher)
-        function switchScreen(screenName) {
-            const content = document.getElementById('screenContent');
-            
-            // Kemaskini Gaya Butang Navigasi Aktif
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.replace('text-emerald-700', 'text-slate-400'));
-            const activeNav = document.getElementById(`nav-${screenName}`);
-            if(activeNav) activeNav.classList.replace('text-slate-400', 'text-emerald-700');
-
-            // Render Skrin Tertentu
-            switch(screenName) {
-                case 'onboarding':
-                    content.innerHTML = `
-                        <div class="text-center py-8 px-4 space-y-6">
-                            <div class="w-24 h-24 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-700 text-4xl shadow-inner">
-                                <i class="fa-solid fa-heart"></i>
-                            </div>
-                            <h2 class="text-xl font-bold text-emerald-950">Selamat Datang ke Pandai Mengaji</h2>
-                            <p class="text-slate-600 text-sm leading-relaxed">
-                                Tempat belajar Al-Quran yang selamat, privasi, lembut, dan tidak menghakimi khas untuk dewasa & mualaf di Malaysia.
-                            </p>
-                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-800 flex gap-2 text-left">
-                                <i class="fa-solid fa-shield-halved text-base text-amber-600 mt-0.5"></i>
-                                <span><strong>Jaminan Privasi:</strong> Anda belajar bersendirian dengan sistem kecerdasan buatan (AI). Tiada siapa yang tahu tahap permulaan anda.</span>
-                            </div>
-                            <button onclick="switchScreen('penilaian')" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3.5 rounded-xl shadow-md transition-all">
-                                Mulakan Penilaian Tahap Percuma <i class="fa-solid fa-arrow-right ml-1"></i>
-                            </button>
-                        </div>
-                    `;
-                    break;
-
-                case 'penilaian':
-                    content.innerHTML = `
-                        <div class="space-y-4 py-4">
-                            <h2 class="text-lg font-bold text-emerald-950 text-center">Ujian Ringkas Mengenal Tahap Anda</h2>
-                            <p class="text-xs text-slate-500 text-center">Pilih situasi yang paling tepat menggambarkan kebolehan anda sekarang untuk pelan pembelajaran adaptif.</p>
-                            
-                            <div class="space-y-3 mt-4">
-                                <button onclick="setTahap(1)" class="w-full text-left p-4 border border-slate-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/50 rounded-xl flex items-start gap-3 transition">
-                                    <span class="bg-slate-100 text-slate-700 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">1</span>
-                                    <div>
-                                        <h3 class="font-semibold text-sm text-slate-900">Tahap 1: Langsung Tidak Kenal Huruf</h3>
-                                        <p class="text-xs text-slate-500">Bermula sepenuhnya dari sifar (Sesuai untuk mualaf / asas mutlak).</p>
-                                    </div>
-                                </button>
-                                <button onclick="setTahap(2)" class="w-full text-left p-4 border border-slate-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/50 rounded-xl flex items-start gap-3 transition">
-                                    <span class="bg-slate-100 text-slate-700 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">2</span>
-                                    <div>
-                                        <h3 class="font-semibold text-sm text-slate-900">Tahap 2: Kenal Huruf, Tapi Tak Boleh Baca</h3>
-                                        <p class="text-xs text-slate-500">Tahu huruf alif, ba, ta tetapi tidak tahu menyambung atau membunyikan baris.</p>
-                                    </div>
-                                </button>
-                                <button onclick="setTahap(3)" class="w-full text-left p-4 border border-slate-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/50 rounded-xl flex items-start gap-3 transition">
-                                    <span class="bg-slate-100 text-slate-700 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">3</span>
-                                    <div>
-                                        <h3 class="font-semibold text-sm text-slate-900">Tahap 3: Boleh Baca, Tapi Banyak Sangat Salah</h3>
-                                        <p class="text-xs text-slate-500">Boleh merangkak membaca Iqra/Quran tetapi tersekat-sekat dan rasa sebutan kurang betul.</p>
-                                    </div>
-                                </button>
-                                <button onclick="setTahap(4)" class="w-full text-left p-4 border border-slate-200 hover:border-emerald-500 bg-white hover:bg-emerald-50/50 rounded-xl flex items-start gap-3 transition">
-                                    <span class="bg-slate-100 text-slate-700 font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 mt-0.5">4</span>
-                                    <div>
-                                        <h3 class="font-semibold text-sm text-slate-900">Tahap 4: Boleh Baca & Ingin Gilas Tajwid</h3>
-                                        <p class="text-xs text-slate-500">Bacaan sudah lancar, cuma mahu membetulkan hukum-hukum tajwid yang betul.</p>
-                                    </div>
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'dashboard':
-                    content.innerHTML = `
-                        <div class="space-y-4 py-2">
-                            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-100 flex justify-between items-center">
-                                <div>
-                                    <h3 class="font-bold text-slate-900">Assalamualaikum, Pengguna</h3>
-                                    <p class="text-xs text-emerald-800 font-medium">Pelan Pembelajaran: Tahap ${userState.tahap || 1}</p>
-                                </div>
-                                <span class="text-xs bg-emerald-600 text-white font-bold px-2.5 py-1 rounded-full">Mod Asas</span>
-                            </div>
-
-                            <div class="bg-white border border-slate-100 rounded-xl p-4 shadow-sm">
-                                <div class="flex justify-between items-center mb-2">
-                                    <span class="text-xs font-semibold text-slate-600 flex items-center gap-1">
-                                        <i class="fa-solid fa-clock text-emerald-600"></i> Sasaran Harian: 10 minit sehari
-                                    </span>
-                                    <span class="text-xs font-bold text-emerald-700">${userState.masaMengaji}/10 Min</span>
-                                </div>
-                                <div class="w-full bg-slate-100 rounded-full h-2">
-                                    <div class="bg-emerald-600 h-2 rounded-full w-full"></div>
-                                </div>
-                            </div>
-
-                            <div class="grid grid-cols-2 gap-3">
-                                <div onclick="switchScreen('modul-huruf')" class="bg-white p-4 border border-slate-100 rounded-xl shadow-sm hover:border-emerald-500 cursor-pointer transition text-center">
-                                    <div class="w-10 h-10 bg-amber-50 text-amber-700 rounded-lg flex items-center justify-center mx-auto text-lg font-bold mb-2">أ</div>
-                                    <h4 class="font-semibold text-xs text-slate-900">1. Huruf Hijaiyah</h4>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kenal sebutan asas</p>
-                                </div>
-                                <div onclick="switchScreen('modul-makhraj')" class="bg-white p-4 border border-slate-100 rounded-xl shadow-sm hover:border-emerald-500 cursor-pointer transition text-center">
-                                    <div class="w-10 h-10 bg-emerald-50 text-emerald-700 rounded-lg flex items-center justify-center mx-auto text-lg mb-2"><i class="fa-solid fa-comment-dots"></i></div>
-                                    <h4 class="font-semibold text-xs text-slate-900">2. Makhraj Huruf</h4>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kedudukan lidah & AI</p>
-                                </div>
-                                <div onclick="switchScreen('modul-tilawah')" class="bg-white p-4 border border-slate-100 rounded-xl shadow-sm hover:border-emerald-500 cursor-pointer transition text-center">
-                                    <div class="w-10 h-10 bg-blue-50 text-blue-700 rounded-lg flex items-center justify-center mx-auto text-lg mb-2"><i class="fa-solid fa-book-quran"></i></div>
-                                    <h4 class="font-semibold text-xs text-slate-900">3. Tilawah Iqra Digital</h4>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Buku Iqra 1 hingga 6</p>
-                                </div>
-                                <div onclick="switchScreen('modul-tajwid')" class="bg-white p-4 border border-slate-100 rounded-xl shadow-sm hover:border-emerald-500 cursor-pointer transition text-center">
-                                    <div class="w-10 h-10 bg-purple-50 text-purple-700 rounded-lg flex items-center justify-center mx-auto text-lg mb-2"><i class="fa-solid fa-graduation-cap"></i></div>
-                                    <h4 class="font-semibold text-xs text-slate-900">4. Tajwid Mudah</h4>
-                                    <p class="text-[10px] text-slate-400 mt-0.5">Kuiz & Teori Praktikal</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-gradient-to-br from-amber-700 to-amber-900 text-amber-50 p-4 rounded-xl text-center shadow-sm">
-                                <p class="text-xs italic">"Sebaik-baik kamu adalah orang yang mempelajari Al-Quran dan mengajarkannya."</p>
-                                <span class="text-[10px] opacity-70 block mt-1">(HR. Bukhari)</span>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'modul-huruf':
-                    let hurufHtml = hurufHijaiyah.map((h, index) => `
-                        <div class="border border-slate-100 p-4 rounded-xl bg-white text-center shadow-sm relative group">
-                            <span class="arabic-text text-4xl font-bold text-slate-900 block mb-2">${h.arab}</span>
-                            <h4 class="font-bold text-sm text-emerald-800">${h.nama}</h4>
-                            <p class="text-[11px] text-slate-400">${h.rumi}</p>
-                            <button onclick="sebutHuruf('${h.audioText}')" class="mt-2 w-full bg-slate-50 hover:bg-emerald-50 border border-slate-200 text-slate-700 hover:text-emerald-700 text-xs py-1.5 rounded-lg font-medium transition flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-volume-high"></i> Dengar
-                            </button>
-                        </div>
-                    `).join('');
-
-                    content.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="flex items-center space-x-2">
-                                <button onclick="switchScreen('dashboard')" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-arrow-left"></i></button>
-                                <h2 class="text-md font-bold text-slate-950">Modul 1: Kenal Huruf Hijaiyah</h2>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                ${hurufHtml}
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'modul-makhraj':
-                    content.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="flex items-center space-x-2">
-                                <button onclick="switchScreen('dashboard')" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-arrow-left"></i></button>
-                                <h2 class="text-md font-bold text-slate-950">Modul 2: Sebutan & Makhraj Huruf</h2>
-                            </div>
-                            
-                            <div class="bg-slate-900 text-white p-6 rounded-2xl text-center relative overflow-hidden">
-                                <span class="absolute top-2 left-3 text-[10px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800"><i class="fa-solid fa-microchip"></i> AI Makhraj Engine</span>
-                                <div class="my-6">
-                                    <span class="arabic-text text-7xl font-bold text-amber-200 block">ب</span>
-                                    <span class="text-xs text-slate-400 block mt-2">Huruf: Ba</span>
-                                </div>
-                                <div class="bg-black/40 p-3 rounded-xl inline-block text-left max-w-xs mx-auto">
-                                    <p class="text-xs text-amber-200 font-semibold flex items-center gap-1">
-                                        <i class="fa-solid fa-circle-info"></i> Kedudukan Mulut:
-                                    </p>
-                                    <p class="text-[11px] text-slate-300 mt-0.5">Bibir atas & bawah dirapatkan dengan kuat kemudian dilepaskan secara spontan.</p>
-                                </div>
-                            </div>
-
-                            <div class="bg-white border border-slate-100 rounded-xl p-4 text-center shadow-sm">
-                                <p class="text-xs text-slate-600 mb-3">Sila tekan butang mikrofon dan sebut <strong class="text-emerald-700">"BA"</strong></p>
-                                <button onclick="simulateMakhrajAI()" id="makhrajMicBtn" class="w-16 h-16 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full flex items-center justify-center text-xl mx-auto shadow-md transition-all">
-                                    <i class="fa-solid fa-microphone"></i>
-                                </button>
-                                <div id="makhrajFeedback" class="mt-4 hidden">
-                                    </div>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'modul-tilawah':
-                    content.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="flex items-center justify-between">
-                                <div class="flex items-center space-x-2">
-                                    <button onclick="switchScreen('dashboard')" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-arrow-left"></i></button>
-                                    <h2 class="text-md font-bold text-slate-950">Modul 3: Tilawah Iqra Digital</h2>
-                                </div>
-                                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-3 py-1 rounded-full">Buku Iqra 1</span>
-                            </div>
-
-                            <div class="bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-6 text-center shadow-sm min-h-[220px] flex flex-col justify-between">
-                                <div class="flex justify-between items-center text-xs text-slate-400">
-                                    <span>Muka Surat: ${userState.currentMukaSurat}/30</span>
-                                    <span>Asas Kalimah</span>
-                                </div>
-                                
-                                <div class="my-8 grid grid-cols-2 gap-6 direction-rtl">
-                                    <div class="p-3 bg-white border border-amber-200 rounded-xl shadow-xs">
-                                        <span class="arabic-text text-4xl block text-slate-900">بَ دَ</span>
-                                        <span class="text-[10px] text-slate-400 block mt-1">Ba - Da</span>
-                                    </div>
-                                    <div class="p-3 bg-white border border-amber-200 rounded-xl shadow-xs">
-                                        <span class="arabic-text text-4xl block text-slate-900">أَ بَ</span>
-                                        <span class="text-[10px] text-slate-400 block mt-1">A - Ba</span>
-                                    </div>
-                                </div>
-
-                                <div class="flex justify-center space-x-2">
-                                    <button onclick="sebutHuruf('A Ba')" class="bg-amber-600 text-white text-xs px-3 py-1.5 rounded-lg flex items-center gap-1 font-medium shadow-xs"><i class="fa-solid fa-circle-play"></i> Contoh Audio Guru</button>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-between items-center gap-2">
-                                <button onclick="tukarMuka(-1)" class="w-1/2 bg-slate-100 hover:bg-slate-200 text-slate-700 py-2.5 rounded-lg text-xs font-medium transition">Terdahulu</button>
-                                <button onclick="tukarMuka(1)" class="w-1/2 bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-lg text-xs font-medium transition">Seterusnya</button>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'modul-tajwid':
-                    content.innerHTML = `
-                        <div class="space-y-4">
-                            <div class="flex items-center space-x-2">
-                                <button onclick="switchScreen('dashboard')" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-arrow-left"></i></button>
-                                <h2 class="text-md font-bold text-slate-950">Modul 4: Hukum Tajwid Mudah</h2>
-                            </div>
-                            
-                            <p class="text-xs text-slate-500">Pilih hukum tajwid untuk penerangan berserta contoh audio praktikal interaktif.</p>
-
-                            <div class="space-y-2">
-                                <div class="bg-white p-3 border border-slate-100 rounded-xl shadow-xs flex justify-between items-center">
-                                    <div>
-                                        <h4 class="text-xs font-bold text-slate-900">Hukum Nun Mati & Tanwin</h4>
-                                        <p class="text-[10px] text-slate-400">Izhar, Ikhfa, Idgham, Iqlab</p>
-                                    </div>
-                                    <button class="bg-purple-100 text-purple-700 text-xs px-2.5 py-1 rounded-lg font-bold">Mula</button>
-                                </div>
-                                <div class="bg-white p-3 border border-slate-100 rounded-xl shadow-xs flex justify-between items-center">
-                                    <div>
-                                        <h4 class="text-xs font-bold text-slate-900">Hukum Mim Mati</h4>
-                                        <p class="text-[10px] text-slate-400">Ikhfa Syafawi, Idgham Mislain</p>
-                                    </div>
-                                    <button class="bg-slate-100 text-slate-400 text-xs px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-lock"></i> Premium</button>
-                                </div>
-                                <div class="bg-white p-3 border border-slate-100 rounded-xl shadow-xs flex justify-between items-center">
-                                    <div>
-                                        <h4 class="text-xs font-bold text-slate-900">Hukum Qalqalah</h4>
-                                        <p class="text-[10px] text-slate-400">Detonasi bunyi lantunan huruf</p>
-                                    </div>
-                                    <button class="bg-slate-100 text-slate-400 text-xs px-2.5 py-1 rounded-lg font-bold"><i class="fa-solid fa-lock"></i> Premium</button>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'ai-semakan':
-                    content.innerHTML = `
-                        <div class="space-y-4 py-2">
-                            <div class="bg-gradient-to-r from-amber-600 to-amber-800 text-white p-4 rounded-2xl shadow-sm relative">
-                                <h3 class="font-bold text-sm flex items-center gap-1"><i class="fa-solid fa-wand-magic-sparkles"></i> Enjin Pengimbas Al-Quran AI</h3>
-                                <p class="text-[11px] opacity-90 mt-1">Sistem akan mendengar bacaan anda, menyemak panjang pendek (mad) dan ketepatan hukum tajwid.</p>
-                            </div>
-
-                            <div class="bg-white border border-slate-100 rounded-xl p-5 text-center shadow-sm space-y-4">
-                                <span class="text-xs font-semibold text-slate-400 block">Sila baca keratan ayat di bawah:</span>
-                                
-                                <div class="p-4 bg-slate-50 rounded-xl">
-                                    <span class="arabic-text text-3xl font-bold block text-slate-900 leading-loose" id="targetAyat">مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ</span>
-                                </div>
-
-                                <div class="pt-2">
-                                    <button onclick="simulateFullAI()" id="fullAiBtn" class="w-16 h-16 bg-amber-500 hover:bg-amber-600 text-white rounded-full flex items-center justify-center text-xl mx-auto shadow-md transition-all">
-                                        <i class="fa-solid fa-microphone"></i>
-                                    </button>
-                                    <span class="text-[10px] text-slate-400 block mt-2" id="fullAiStatus">Tekan mikrofon untuk mula merakam</span>
-                                </div>
-
-                                <div id="fullAiResult" class="hidden text-left bg-slate-50 border border-slate-100 p-3 rounded-lg text-xs space-y-2">
-                                    </div>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'guru-ai':
-                    content.innerHTML = `
-                        <div class="flex flex-col h-[400px]">
-                            <div class="flex-grow overflow-y-auto space-y-3 p-2 text-xs" id="chatBox">
-                                <div class="flex items-start gap-2">
-                                    <div class="w-7 h-7 bg-emerald-700 text-white rounded-full flex items-center justify-center shrink-0 font-bold">AI</div>
-                                    <div class="bg-slate-100 p-3 rounded-xl max-w-[80%] text-slate-800">
-                                        Assalamualaikum! Saya Ustaz AI, sedia membantu menjawab persoalan tajwid, cara sebutan huruf atau memberikan kata-kata motivasi. Tanyalah apa sahaja soalan dengan sopan.
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <div class="border-t border-slate-100 pt-3 flex gap-2">
-                                <input type="text" id="chatInput" placeholder="Tanya tentang tajwid (cth: Apa itu Izhar?)" class="flex-grow border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-emerald-600">
-                                <button onclick="hantarMesejChat()" class="bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0 hover:bg-emerald-800 transition">Hantar</button>
-                            </div>
-                        </div>
-                    `;
-                    break;
-
-                case 'kemajuan':
-                    content.innerHTML = `
-                        <div class="space-y-4 py-2">
-                            <h2 class="text-md font-bold text-slate-950">Dashboard Prestasi Pembelajaran</h2>
-                            
-                            <div class="grid grid-cols-2 gap-3">
-                                <div class="bg-white border border-slate-100 p-3 rounded-xl shadow-xs">
-                                    <span class="text-[10px] font-medium text-slate-400 block">Jumlah Masa Belajar</span>
-                                    <span class="text-xl font-bold text-emerald-800">${userState.masaMengaji} Minit</span>
-                                </div>
-                                <div class="bg-white border border-slate-100 p-3 rounded-xl shadow-xs">
-                                    <span class="text-[10px] font-medium text-slate-400 block">Peratus Ketepatan AI</span>
-                                    <span class="text-xl font-bold text-amber-700">84%</span>
-                                </div>
-                            </div>
-
-                            <div class="bg-white border border-slate-100 rounded-xl p-4 shadow-sm space-y-3">
-                                <h4 class="text-xs font-bold text-slate-900 flex items-center gap-1">
-                                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> Fokus Diperlukan (Analisis AI)
-                                </h4>
-                                <div class="space-y-2">
-                                    <div>
-                                        <div class="flex justify-between text-[11px] mb-1">
-                                            <span class="text-slate-600">Hukum Mad Thabi'i (Terlebih panjang)</span>
-                                            <span class="font-bold text-red-600">Lemah</span>
-                                        </div>
-                                        <div class="w-full bg-slate-100 h-1.5 rounded-full">
-                                            <div class="bg-red-500 h-1.5 rounded-full w-1/3"></div>
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <div class="flex justify-between text-[11px] mb-1">
-                                            <span class="text-slate-600">Sebutan Makhraj Huruf (Tsa / ث)</span>
-                                            <span class="font-bold text-amber-600">Sederhana</span>
-                                        </div>
-                                        <div class="w-full bg-slate-100 h-1.5 rounded-full">
-                                            <div class="bg-amber-500 h-1.5 rounded-full w-3/5"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="text-center text-[10px] text-slate-400 flex items-center justify-center gap-1">
-                                <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i> Rekod disegerakkan secara automatik ke pelayan awan.
-                            </div>
-                        </div>
-                    `;
-                    break;
-            }
-        }
-
-        // Fungsi Penilaian Tahap Awal
-        function setTahap(tahapId) {
-            userState.tahap = tahapId;
-            
-            // Simpan ke Firebase Realtime Database secara selamat jika wujud
-            if(db) {
-                db.ref('users/test_user_adult').set({
-                    tahap: tahapId,
-                    lastUpdated: new Date().toISOString(),
-                    streakCount: userState.streak
-                });
-            }
-            
-            alert(`Tahniah! Pelan pembelajaran anda disesuaikan untuk Tahap ${tahapId}. Sistem tidak akan memalukan anda sepanjang proses ini.`);
-            switchScreen('dashboard');
-        }
-
-        // Fungsi Simulasi Bunyi Pengajian (Suara Robot/Sintesis Web)
-        function sebutHuruf(text) {
-            if ('speechSynthesis' in window) {
-                let utterance = new SpeechSynthesisUtterance(text);
-                utterance.lang = 'ar-SA'; // Gunakan loghat arab jika disokong peranti
-                utterance.rate = 0.75; // Perlahankan suara untuk dewasa mudah faham
-                window.speechSynthesis.speak(utterance);
-            } else {
-                alert(`Audio Contoh untuk: "${text}" dimainkan.`);
-            }
-        }
-
-        // Fungsi Navigasi Buku Iqra Digital
-        function tukarMuka(arah) {
-            userState.currentMukaSurat += arah;
-            if (userState.currentMukaSurat < 1) userState.currentMukaSurat = 1;
-            if (userState.currentMukaSurat > 30) userState.currentMukaSurat = 30;
-            switchScreen('modul-tilawah');
-        }
-
-        // Fungsi Simulasi Penggunaan Enjin AI Makhraj
-        function simulateMakhrajAI() {
-            const btn = document.getElementById('makhrajMicBtn');
-            const feedback = document.getElementById('makhrajFeedback');
-            
-            btn.classList.add('animate-bounce', 'bg-red-600');
-            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i>`;
-            
-            setTimeout(() => {
-                btn.classList.remove('animate-bounce', 'bg-red-600');
-                btn.innerHTML = `<i class="fa-solid fa-microphone"></i>`;
-                feedback.classList.remove('hidden');
-                feedback.innerHTML = `
-                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-left">
-                        <p class="font-bold text-emerald-950 text-sm flex items-center gap-1"><i class="fa-solid fa-circle-check text-emerald-600"></i> Markah Ketepatan: 92%</p>
-                        <p class="text-slate-600 mt-1">Masya-Allah, sebutan huruf <strong>Ba</strong> anda sangat jelas dan makhraj rapat bibir adalah sempurna.</p>
-                    </div>
-                `;
-                // Kemaskini masa mengaji harian
-                userState.masaMengaji += 1;
-            }, 2500);
-        }
-
-        // Fungsi Simulasi Enjin AI Semakan Penuh Ayat
-        function simulateFullAI() {
-            const status = document.getElementById('fullAiStatus');
-            const result = document.getElementById('fullAiResult');
-            const btn = document.getElementById('fullAiBtn');
-
-            status.innerText = "Mendengar bacaan anda... (Sila baca dalam 3 saat)";
-            btn.classList.add('bg-red-600', 'animate-pulse');
-
-            setTimeout(() => {
-                status.innerText = "Selesai menganalisis bacaan.";
-                btn.classList.remove('bg-red-600', 'animate-pulse');
-                result.classList.remove('hidden');
-                result.innerHTML = `
-                    <p class="font-bold text-slate-900 border-b border-slate-200 pb-1 mb-2"><i class="fa-solid fa-square-poll-vertical text-amber-600"></i> Hasil Penilaian AI:</p>
-                    <p class="text-slate-700 leading-relaxed">
-                        Ayat: <span class="arabic-text font-bold text-slate-900">مِنْ <span class="text-red-500 underline decoration-wavy" title="Salah dengung (Ikhfa)">شَرِّ</span> الْوَسْوَاسِ الْخَنَّاسِ</span>
-                    </p>
-                    <div class="mt-2 text-[11px] text-slate-600 space-y-1 bg-amber-50 p-2 rounded border border-amber-200">
-                        <p class="text-red-700 font-semibold">⚠️ Pembetulan Dikesan:</p>
-                        <p>1. <strong>Makhraj Syin (ش):</strong> Sebutan kurang hamburan angin (Tafasysyi).</p>
-                        <p>2. <strong>Hukum Tajwid (Ikhfa Hakiki):</strong> Bunyi samar Nun mati bertemu Syin perlu didengungkan sepanjang 2 harakat dengan lembut.</p>
-                    </div>
-                `;
-            }, 3000);
-        }
-
-        // Fungsi Chatbot Ustaz AI (Bahasa Melayu Lembut)
-        function hantarMesejChat() {
-            const input = document.getElementById('chatInput');
-            const chatBox = document.getElementById('chatBox');
-            
-            if(!input.value.trim()) return;
-
-            // Mesej Pengguna
-            let userMsg = document.createElement('div');
-            userMsg.className = "flex items-start gap-2 justify-end";
-            userMsg.innerHTML = `
-                <div class="bg-emerald-700 text-white p-3 rounded-xl max-w-[80%] text-right">${input.value}</div>
-                <div class="w-7 h-7 bg-slate-300 text-slate-800 rounded-full flex items-center justify-center shrink-0 font-bold">Saya</div>
-            `;
-            chatBox.appendChild(userMsg);
-            
-            const soalan = input.value.toLowerCase();
-            input.value = "";
-            chatBox.scrollTop = chatBox.scrollHeight;
-
-            // Jawapan Automatik Ustaz AI
-            setTimeout(() => {
-                let aiMsg = document.createElement('div');
-                aiMsg.className = "flex items-start gap-2";
+            <div id="page-modul1" class="hidden space-y-6">
+                <div class="bg-blue-50 p-3 rounded-xl border border-blue-200 flex items-center justify-between">
+                    <span class="text-sm font-semibold text-blue-800">Pilih huruf untuk mula belajar:</span>
+                    <input type="text" id="searchHuruf" placeholder="Cari..." class="w-24 px-2 py-1 text-sm bg-white border border-slate-300 rounded" oninput="filterHuruf()">
+                </div>
                 
-                let jawapanUstaz = "Masya-Allah, soalan yang sangat baik. Belajar Al-Quran memerlukan kesabaran yang tinggi. Teruskan usaha ya, pintu syurga menanti orang yang sentiasa bersemangat mempelajari Kalam-Nya.";
-                
-                if (soalan.includes('izhar')) {
-                    jawapanUstaz = "Izhar bermaksud 'nyata' atau 'terang'. Apabila Nun Mati bertemu dengan huruf Izhar (seperti Alif, Ha, Kha, 'Ain, Ghain, Ha), bunyinya mestilah dibaca dengan jelas tanpa sebarang dengungan sekatan. Contohnya: 'Min-hum'.";
-                } else if (soalan.includes('makhraj')) {
-                    jawapanUstaz = "Makhraj secara mudah bermaksud tempat keluarnya huruf hijaiyah semasa dibunyikan. Ada 5 kawasan utama: Rongga mulut, kerongkong, lidah, dua bibir, dan rongga hidung. Belajar pelan-pelan ya, tiada istilah lambat bagi orang dewasa.";
-                } else if (soalan.includes('malu') || soalan.includes('tua')) {
-                    jawapanUstaz = "Jangan risau dan tidak perlu berasa malu sama sekali. Ramai sahabat Nabi SAW juga memeluk Islam dan belajar membaca Al-Quran pada usia emas. Allah melihat usaha dan kepayahan anda membaca sebagai ganjaran pahala yang berlipat ganda.";
-                }
+                <div id="gridHuruf" class="grid grid-cols-4 gap-3">
+                    </div>
 
-                aiMsg.innerHTML = `
-                    <div class="w-7 h-7 bg-emerald-700 text-white rounded-full flex items-center justify-center shrink-0 font-bold">AI</div>
-                    <div class="bg-slate-100 p-3 rounded-xl max-w-[80%] text-slate-800">${jawapanUstaz}</div>
-                `;
-                chatBox.appendChild(aiMsg);
-                chatBox.scrollTop = chatBox.scrollHeight;
-            }, 1200);
-        }
-    </script>
-</body>
-</html>
+                <div id="detailHurufCard" class="hidden bg-white border-2 border-amber-300 rounded-2xl shadow-xl overflow-hidden mt-6">
+                    <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4 flex justify-between items-center">
+                        <h4 class="font-bold text-lg" id="detailNama">Huruf Alif</h4>
+                        <button class="text-white text-xl" onclick="document.getElementById('detailHurufCard').classList.add('hidden')"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="p-6 space-y-5">
+                        <div class="text-center">
+                            <span id="detailArab" class="arabic-text text-7xl font-bold block text-slate-800 my-2">ا</span>
+                            <span id="detailCaraSebut" class="inline-block bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded-full text-md mt-2">Sebut: Alif</span>
+                        </div>
+                        <div class="border-t pt-4 space-y-3">
+                            <p class="text-sm"><strong class="text-blue-700 block text-xs uppercase tracking-wider">Makhraj Huruf:</strong> <span id="detailMakhraj" class="text-base text-slate-700">Rongga mulut (Al-Jauf)</span></p>
+                            
+                            <div class="bg-slate-100 p-4 rounded-xl text-center border relative overflow-hidden flex flex-col items-center justify-center h-28">
+                                <i class="fas fa-video text-slate-300 text-4xl absolute opacity-20"></i>
+                                <div id="mouthAnimation" class="w-12 h-8 border-4 border-amber-600 rounded-full bg-red-200 transition-all duration-300"></div>
+                                <span class="text-xs text-slate-500 mt-3 font-medium">Animasi Pergerakan Mulut & Lidah</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2 pt-2">
+                                <button onclick="playSimulatedAudio('perlahan')" class="bg-blue-600 text-white py-3 px-2 rounded-xl font-bold text-xs flex items-center justify-center space-x-1 shadow-sm active:bg-blue-700">
+                                    <i class="fas fa-play-circle mr-1 text-base"></i> Sebutan Perlahan
+                                </button>
+                                <button onclick="playSimulatedAudio('biasa')" class="bg-indigo-600 text-white py-3 px-2 rounded-xl font-bold text-xs flex items-center justify-center space-x-1 shadow-sm active:bg-indigo-700">
+                                    <i class="fas fa-play-circle mr-1 text-base"></i> Sebutan Biasa
+                                </button>
+                            </div>
+
+                            <p class="text-sm pt-2"><strong class="text-emerald-700 block text-xs uppercase tracking-wider">Contoh dalam Al-Quran:</strong> <span id="detailContoh" class="arabic-text text-xl block mt-1 font-semibold text-slate-800">أَنعَمتَ</span></p>
+                            <p class="text-sm bg-rose-50 p-3 rounded-xl border border-rose-100 text-rose-900"><strong class="text-rose-700 block text-xs uppercase tracking-wider"><i class="fas fa-exclamation-triangle mr-1"></i>Kesalahan Biasa Orang Malaysia:</strong> <span id="detailKesalahan" class="text-sm">Menyebut terlalu nipis atau terikut-ikut loghat tempatan.</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-modul2" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-indigo-800 to-indigo-950 text-white p-5 rounded-2xl text-center shadow">
+                    <i class="fas fa-headphones-alt text-4xl mb-2 text-indigo-300"></i>
+                    <h4 class="font-bold text-lg">Mod Mendengar Intensif</h4>
+                    <p class="text-xs text-indigo-200 mt-1">Dengar sebutan huruf yang betul berulang kali mengikut kelajuan pilihan anda.</p>
+                </div>
+
+                <div class="bg-white border rounded-xl p-4 shadow-sm space-y-4">
+                    <label class="block text-sm font-bold text-slate-700">Pilih Huruf Hijaiyah:</label>
+                    <select id="modul2Select" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl font-bold text-lg text-center" onchange="updateModul2Display()">
+                        </select>
+                </div>
+
+                <div class="text-center p-6 bg-slate-50 rounded-2xl border border-dashed flex flex-col items-center justify-center">
+                    <span id="modul2Arab" class="arabic-text text-8xl font-bold block text-slate-800 my-4">ا</span>
+                    <span id="modul2Nama" class="font-bold text-xl text-blue-900">Alif</span>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="playSpeedAudio(0.5)" class="w-full bg-white hover:bg-slate-50 p-4 rounded-xl border-2 border-slate-200 flex justify-between items-center active:scale-98 transition-all">
+                        <span class="font-bold text-slate-700"><i class="fas fa-backward mr-3 text-amber-500"></i> Sebutan Perlahan</span>
+                        <span class="bg-amber-100 text-amber-800 font-bold px-3 py-1 rounded text-xs">0.5x Speed</span>
+                    </button>
+                    <button onclick="playSpeedAudio(1.0)" class="w-full bg-white hover:bg-slate-50 p-4 rounded-xl border-2 border-blue-300 flex justify-between items-center active:scale-98 transition-all">
+                        <span class="font-bold text-blue-900"><i class="fas fa-play mr-3 text-blue-600"></i> Sebutan Sederhana (Normal)</span>
+                        <span class="bg-blue-100 text-blue-800 font-bold px-3 py-1 rounded text-xs">1.0x Speed</span>
+                    </button>
+                    <button onclick="playSpeedAudio(1.5)" class="w-full bg-white hover:bg-slate-50 p-4 rounded-xl border-2 border-slate-200 flex justify-between items-center active:scale-98 transition-all">
+                        <span class="font-bold text-slate-700"><i class="fas fa-forward mr-3 text-emerald-500"></i> Sebutan Pantas</span>
+                        <span class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1 rounded text-xs">1.5x Speed</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="page-modul3" class="hidden space-y-6">
+                <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200 flex items-center space-x-3">
+                    <i class="fas fa-robot text-emerald-600 text-2xl"></i>
+                    <p class="text-xs text-emerald-900 leading-tight"><strong>Sistem AI bersedia.</strong> Sila dengar contoh sebutan daripada AI dahulu, kemudian tekan ikon mikrofon besar di bawah dan sebut huruf tersebut.</p>
+                </div>
+
+                <div class="text-center py-6 bg-slate-50 rounded-2xl border relative">
+                    <span class="absolute top-2 left-3 text-[10px] uppercase font-bold text-slate-400 tracking-wider">Huruf Untuk Dilatih</span>
+                    <span id="aiTargetHuruf" class="arabic-text text-8xl font-bold block text-slate-800 my-2">ق</span>
+                    <span id="aiTargetNama" class="font-bold text-xl text-slate-700 block">Qaf</span>
+                    <button onclick="playAISample()" class="mt-3 bg-white border px-4 py-1.5 rounded-full text-xs font-semibold text-blue-700 shadow-sm inline-flex items-center space-x-1">
+                        <i class="fas fa-volume-up mr-1"></i> Dengar Contoh AI
+                    </button>
+                </div>
+
+                <div class="flex flex-col items-center justify-center space-y-3 py-4">
+                    <button id="micBtn" onclick="toggleSpeechRecognition()" class="w-24 h-24 bg-emerald-600 text-white rounded-full flex items-center justify-center text-3xl shadow-xl active:scale-95 transition-all cursor-pointer border-4 border-emerald-100">
+                        <i id="micIcon" class="fas fa-microphone"></i>
+                    </button>
+                    <span id="micStatus" class="text-sm font-bold text-slate-500">Tekan Mikrofon Untuk Mula Sebut</span>
+                </div>
+
+                <div id="aiResultCard" class="hidden bg-white border-2 border-emerald-500 rounded-2xl p-5 shadow-lg space-y-4 animate-fade-in">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <h4 class="font-bold text-emerald-800 text-sm uppercase tracking-wider"><i class="fas fa-chart-bar mr-1"></i>Analisis Sebutan AI</h4>
+                        <div id="aiStars" class="text-amber-400 text-sm">
+                            </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-xs text-slate-500 block">Skor Ketepatan Makhraj</span>
+                            <span id="aiScore" class="text-3xl font-extrabold text-emerald-600">92%</span>
+                        </div>
+                        <span id="aiVerdict" class="bg-emerald-100 text-emerald-800 font-bold px-3 py-1.5 rounded-xl text-xs">Cemerlang</span>
+                    </div>
+                    <div class="bg-slate-50 p-3 rounded-xl border">
+                        <span class="text-xs font-bold text-slate-500 block mb-1">Maklumbalas & Cadangan Pembetulan:</span>
+                        <p id="aiFeedback" class="text-sm text-slate-700 italic">"Tahniah. Sebutan anda hampir tepat."</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-modul4" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-5 rounded-2xl shadow flex justify-between items-center">
+                    <div>
+                        <h4 class="font-bold text-base">Ujian Sebutan Rawak AI</h4>
+                        <p class="text-xs text-amber-100 mt-1">Uji sejauh mana kefasihan sebutan makhraj huruf anda secara rawak.</p>
+                    </div>
+                    <button onclick="startNewTest()" class="bg-white text-amber-700 px-3 py-2 rounded-xl text-xs font-bold shadow-sm">
+                        Mula Ujian Baru
+                    </button>
+                </div>
+
+                <div class="text-center p-8 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-300">
+                    <span class="text-xs uppercase font-bold text-slate-400 tracking-wider block mb-2">Sila Sebut Huruf Di Bawah:</span>
+                    <span id="testHurufArab" class="arabic-text text-9xl font-bold block text-blue-900 my-4">ج</span>
+                    <span id="testHurufNama" class="font-bold text-lg text-slate-600 block">Jeem</span>
+                </div>
+
+                <div class="flex flex-col items-center justify-center space-y-2">
+                    <button id="testMicBtn" onclick="triggerTestRecognition()" class="w-20 h-20 bg-amber-500 text-white rounded-full flex items-center justify-center text-2xl shadow-lg active:scale-95 transition-all">
+                        <i id="testMicIcon" class="fas fa-microphone"></i>
+                    </button>
+                    <span id="testMicStatus" class="text-xs font-bold text-slate-500">Sedia untuk merekod sebutan...</span>
+                </div>
+
+                <div id="testResultCard" class="hidden bg-slate-900 text-white p-5 rounded-2xl space-y-3">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="text-xs text-slate-400">Keputusan Ujian</span>
+                        <span id="testKategori" class="bg-blue-600 text-white px-2 py-0.5 rounded text-[10px] font-bold">Bagus</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-semibold text-slate-300">Skor Keseluruhan:</span>
+                        <span id="testSkor" class="text-3xl font-black text-amber-400">85 / 100</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-modul5" class="hidden space-y-4">
+                <h3 class="font-bold text-slate-700 text-base mb-2"><i class="fas fa-compress-arrows-alt mr-2 text-purple-600"></i>Pembahagian Tempat Keluar Huruf (Makhraj)</h3>
+                
+                <div class="space-y-3">
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion('makhraj1')" class="w-full text-left p-4 font-bold text-sm bg-slate-50 text-slate-800 flex justify-between items-center border-b">
+                            <span>1. Halkum (Al-Halq)</span> <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+                        <div id="makhraj1" class="hidden p-4 space-y-3 text-xs text-slate-600">
+                            <p><strong>Kawasan:</strong> Kerongkong atau halkum.</p>
+                            <p><strong>Huruf terlibat:</strong> ء , ه , ع , ح , غ , خ</p>
+                            <div class="bg-slate-100 p-2 rounded text-center text-slate-500 italic">Ilustrasi Titik Kedudukan Halkum</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion('makhraj2')" class="w-full text-left p-4 font-bold text-sm bg-slate-50 text-slate-800 flex justify-between items-center border-b">
+                            <span>2. Lidah (Al-Lisan)</span> <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+                        <div id="makhraj2" class="hidden p-4 space-y-3 text-xs text-slate-600">
+                            <p><strong>Kawasan:</strong> Pangkal, tengah, tepi, atau hujung lidah.</p>
+                            <p><strong>Huruf terlibat:</strong> ق , ك , ج , ش , ي , ض , ل , ن , ر , ط , د , ت , ص , ز , س , ظ , ذ , ث</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion('makhraj3')" class="w-full text-left p-4 font-bold text-sm bg-slate-50 text-slate-800 flex justify-between items-center border-b">
+                            <span>3. Dua Bibir (Al-Syafataian)</span> <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+                        <div id="makhraj3" class="hidden p-4 space-y-3 text-xs text-slate-600">
+                            <p><strong>Kawasan:</strong> Bibir bawah rapat ke gigi atas, atau pertemuan kedua-dua bibir.</p>
+                            <p><strong>Huruf terlibat:</strong> ف , و , ب , م</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion('makhraj4')" class="w-full text-left p-4 font-bold text-sm bg-slate-50 text-slate-800 flex justify-between items-center border-b">
+                            <span>4. Rongga Mulut (Al-Jauf)</span> <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+                        <div id="makhraj4" class="hidden p-4 space-y-3 text-xs text-slate-600">
+                            <p><strong>Kawasan:</strong> Rongga kosong di dalam mulut untuk pemanjangan suara (huruf mad).</p>
+                            <p><strong>Huruf terlibat:</strong> Alif, Waw, Ya (Maddiah)</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border rounded-xl overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion('makhraj5')" class="w-full text-left p-4 font-bold text-sm bg-slate-50 text-slate-800 flex justify-between items-center border-b">
+                            <span>5. Rongga Hidung (Al-Khaisyum)</span> <i class="fas fa-chevron-down text-xs text-slate-400"></i>
+                        </button>
+                        <div id="makhraj5" class
